@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通知公告工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">通</div>
+      <div class="brand-text">
+        <strong>通知公告工作台</strong>
+        <span>Notice Workbench</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-filter="all">
+        <span class="nav-ico">▤</span> 全部公告 <em id="countAll">0</em>
+      </button>
+      <button class="nav-item" data-filter="pinned">
+        <span class="nav-ico">★</span> 置顶公告 <em id="countPinned">0</em>
+      </button>
+    </nav>
+
+    <div class="nav-title">分类</div>
+    <nav class="nav" id="categoryNav">
+      <button class="nav-item active" data-category="">全部</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="mini-stat"><span>近 7 天新增</span><strong id="statWeek">0</strong></div>
+      <div class="mini-stat"><span>公告总数</span><strong id="statTotal">0</strong></div>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">全部公告</h1>
+        <p class="sub" id="pageSub">发布、查看、维护班级与社团的通知</p>
+      </div>
+      <div class="top-actions">
+        <label class="search">
+          <input id="searchInput" type="search" placeholder="搜索标题或正文…" autocomplete="off">
+        </label>
+        <select id="sortSelect" class="sort">
+          <option value="pinned">置顶优先</option>
+          <option value="new">最新发布</option>
+        </select>
+        <button id="btnNew" class="btn primary">＋ 发布公告</button>
+      </div>
+    </header>
+
+    <section class="cards" id="cards">
+      <div class="card"><span>公告总数</span><strong id="cardTotal">0</strong></div>
+      <div class="card"><span>置顶</span><strong id="cardPinned">0</strong></div>
+      <div class="card"><span>近 7 天新增</span><strong id="cardWeek">0</strong></div>
+      <div class="card"><span>当前筛选结果</span><strong id="cardShown">0</strong></div>
+    </section>
+
+    <section class="list-head">
+      <span id="listHint">共 0 条</span>
+    </section>
+
+    <section id="noticeList" class="notice-list"></section>
+
+    <div id="emptyState" class="empty" hidden>
+      <div class="empty-ico">🗂</div>
+      <p id="emptyText">还没有公告，点右上角「发布公告」写第一条。</p>
+    </div>
+  </main>
+</div>
+
+<!-- 新建 / 编辑弹窗 -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">发布公告</h2>
+      <button class="icon-btn" id="btnClose" aria-label="关闭">✕</button>
+    </div>
+    <form id="noticeForm" class="modal-body">
+      <label class="field">
+        <span>标题 <b>*</b></span>
+        <input id="fTitle" type="text" maxlength="80" placeholder="例如：关于召开班会的通知">
+        <i class="counter"><span id="titleCount">0</span>/80</i>
+      </label>
+
+      <label class="field">
+        <span>正文 <b>*</b></span>
+        <textarea id="fContent" maxlength="2000" rows="6"
+                  placeholder="时间、地点、需要准备什么，写清楚一点。"></textarea>
+        <i class="counter"><span id="contentCount">0</span>/2000</i>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>分类</span>
+          <select id="fCategory"></select>
+        </label>
+        <label class="field switch-field">
+          <span>置顶</span>
+          <label class="switch">
+            <input id="fPinned" type="checkbox">
+            <i></i>
+          </label>
+        </label>
+      </div>
+
+      <p class="form-error" id="formError" hidden></p>
+
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" id="btnCancel">取消</button>
+        <button type="submit" class="btn primary" id="btnSubmit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
