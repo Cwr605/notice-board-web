@@ -32,7 +32,8 @@ from urllib.parse import urlparse, parse_qs, unquote
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(BASE_DIR, "web")
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "notice.db")
+# 测试时可用环境变量指向临时库，避免污染正式数据
+DB_PATH = os.environ.get("NOTICE_DB") or os.path.join(DATA_DIR, "notice.db")
 
 CATEGORIES = ["教务", "活动", "社团", "事务", "其他"]
 MAX_TITLE = 80
@@ -298,13 +299,21 @@ class Handler(BaseHTTPRequestHandler):
         category = (query.get("category") or [""])[0].strip()
         sort = (query.get("sort") or ["pinned"])[0]
 
+        # 后端兜底校验：不信任前端传来的任何筛选参数
+        if len(keyword) > 50:
+            raise ApiError(400, "QUERY_TOO_LONG", "关键词最多 50 个字")
+        if category and category not in CATEGORIES:
+            raise ApiError(400, "CATEGORY_INVALID", f"分类必须是：{'、'.join(CATEGORIES)}")
+        if sort not in ("pinned", "new"):
+            raise ApiError(400, "SORT_INVALID", "排序只支持 pinned 或 new")
+
         sql = "SELECT * FROM notices WHERE 1=1"
         params = []
         if keyword:
             sql += " AND (title LIKE ? OR content LIKE ?)"
             like = f"%{keyword}%"
             params += [like, like]
-        if category and category in CATEGORIES:
+        if category:
             sql += " AND category = ?"
             params.append(category)
 

@@ -56,15 +56,33 @@ python app.py
 
 ```
 notice-web/
-├── app.py            后端：静态文件服务 + REST 接口 + SQLite 读写
+├── app.py               后端：静态文件服务 + REST 接口 + SQLite 读写
 ├── web/
-│   ├── index.html    页面结构（侧栏 / 统计卡 / 列表 / 弹窗）
-│   ├── style.css     样式（含响应式，窄屏隐藏侧栏）
-│   └── app.js        前端逻辑（请求封装、渲染、筛选、增删改）
-├── run.bat           一键启动并打开浏览器
-├── .gitignore        忽略数据库与缓存
+│   ├── index.html       页面结构（侧栏 / 统计卡 / 列表 / 弹窗）
+│   ├── style.css        样式（含响应式，窄屏隐藏侧栏）
+│   └── app.js           前端逻辑（请求封装、渲染、筛选、增删改）
+├── docs/
+│   ├── 接口契约.md      前后端唯一约定：字段、类型、错误码
+│   └── 工具边界.md      允许/禁止调用的能力清单与拒绝规范
+├── tests/
+│   ├── smoke_test.py    冒烟测试（主路径 + 异常路径，20 项）
+│   ├── contract_test.py 契约测试（字段/类型/错误结构，58 项）
+│   └── _server.py       测试用的临时服务与断言工具
+├── CONTEXT.md           项目上下文（目标 / 现状 / 约定 / 不做）
+├── run.bat              一键启动并打开浏览器
+├── .gitignore           忽略数据库与缓存
 └── README.md
 ```
+
+## 测试
+
+```bat
+python tests\smoke_test.py      :: 冒烟测试：主路径 + 非法输入，20 项
+python tests\contract_test.py   :: 契约测试：字段名、类型、错误结构，58 项
+```
+
+两个脚本都会自己起一个临时端口的实例、用临时数据库，跑完自动清理，不会污染 `data/notice.db`。
+全部通过时退出码为 0。
 
 ## 数据模型
 
